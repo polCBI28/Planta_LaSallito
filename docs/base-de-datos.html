@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Base de datos de la planta</title>
+<meta name="claude:search" content="Diagrama entidad-relación propuesto para el sistema de una planta pequeña de lácteos: catálogos, lotes, entradas, traspasos entre etapas, producción, reclamos, equipos y usuarios. Al pasar el cursor sobre una tabla se resaltan sus relaciones; debajo está el detalle de cada campo y las decisiones de diseño.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f1720);--ink:light-dark(#13233a,#e8eef6);--muted:light-dark(#4a5b70,#a7b5c6);
+--blue:light-dark(#1d4f91,#86b6f2);--deep:light-dark(#1d4f91,#122a47);
+--panel:light-dark(#eef4fb,#16222f);--card:light-dark(#ffffff,#0f1720);--line:light-dark(#b9cbe2,#33465c);
+--g-cat:light-dark(#dde9f7,#1d3047);--g-e1:light-dark(#e3f4ea,#16301f);--g-e2:light-dark(#fff2e3,#3a2a17);--g-e3:light-dark(#f1e6fa,#2c1f3a);--g-seg:light-dark(#eceff3,#232b36);
+--red:light-dark(#c8102e,#ff7a8a);--org:light-dark(#b8560a,#ffb066)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px)}
+.in{max-width:1240px;margin:0 auto}
+header{background:var(--deep);color:#fff}
+header h1{font-size:clamp(32px,5vw,50px);line-height:1.05;margin:0 0 14px;font-weight:800}
+header p{max-width:70ch;margin:0 0 8px;font-size:17px;color:#e4edf8}
+header nav{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:16px}
+header nav a{color:#fff;font-weight:600}
+h2{font-size:clamp(24px,3vw,32px);line-height:1.1;margin:0 0 8px}
+h3{font-size:20px;margin:28px 0 10px}
+.lead{color:var(--muted);max-width:72ch;margin:0 0 20px}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+#er{display:block;width:100%;min-width:1100px;height:auto;font-family:Figtree,system-ui,sans-serif}
+#er .rel{fill:none;stroke:var(--muted);stroke-width:1.4;opacity:.45}
+#er .rel.on{stroke:var(--red);opacity:1;stroke-width:2.4}
+#er .box.dim{opacity:.35}
+#er .box{cursor:pointer}
+.legend{display:flex;flex-wrap:wrap;gap:10px 18px;font-size:14px;margin:0 0 14px}
+.legend span{display:inline-flex;gap:8px;align-items:center}
+.legend i{width:16px;height:16px;border-radius:4px;display:inline-block;border:1px solid var(--line)}
+figcaption{color:var(--muted);font-size:14px;margin-top:10px;max-width:85ch}
+.dec{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px}
+.dec div{background:var(--panel);border-radius:14px;padding:16px 20px;font-size:15px}
+.dec b{display:block;font-size:17px;margin-bottom:4px}
+.tw{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr));gap:18px}
+.tc{border:1px solid var(--line);border-radius:12px;overflow:clip}
+.tc h4{margin:0;padding:10px 14px;font:600 16px/1.3 'JetBrains Mono',monospace}
+.tc p{margin:0;padding:8px 14px;font-size:14px;color:var(--muted);border-bottom:1px solid var(--line)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:6px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+th{font-size:13px;color:var(--muted);font-weight:600}
+td code{font:13px/1.4 'JetBrains Mono',monospace}
+.fk{color:var(--blue);font-weight:600}
+.qs{margin:0;padding-left:20px;max-width:75ch}.qs li{margin:6px 0}
+section+section{border-top:1px solid var(--line)}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 14px;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-6.5em;color:var(--muted)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="band"><div class="in">
+<h1>Base de datos de la planta</h1>
+<p>Esta es mi <strong>propuesta</strong>: 18 tablas que cubren las tres etapas, la trazabilidad por lote y los reclamos. Los nombres y los campos son para que tú y la ingeniera los cambien. Nada se programa hasta que los apruebes.</p>
+<p>La idea central: <strong>el lote</strong> es el hilo. Cada entrada crea un lote, cada producción crea otro, y cada traspaso entre etapas guarda quién entregó y quién recibió.</p>
+<nav class="scroll"><a href="#planta">Registros de la planta</a><a href="#diagrama">Diagrama</a><a href="#decisiones">Decisiones</a><a href="#detalle">Detalle de campos</a><a href="#revisar">Para revisar</a></nav>
+</div></header>
+
+<section class="band" id="planta"><div class="in">
+<h2>Lo que la planta registra hoy</h2>
+<p class="lead">Los registros que recolectaste y dónde queda cada dato. Los campos <span class="fk">agregados</span> son los que acordamos sumar.</p>
+<div class="tw">
+<div class="tc"><h4 style="background:var(--g-cat)">Insumos (stock)</h4><p>Qué insumos hay y cuánto queda de cada uno.</p><table class="stack"><thead><tr><th>Dato de la planta</th><th>Va en</th></tr></thead><tbody>
+<tr><td>ID (LS-I-0001)</td><td><code>productos.codigo</code></td></tr>
+<tr><td>DESCRIPCION</td><td><code>productos.nombre</code></td></tr>
+<tr><td>UNIDAD</td><td><code>productos.unidad_id</code></td></tr>
+<tr><td>FECHA, CANTIDAD</td><td><code>entradas</code> de cada lote</td></tr>
+<tr><td>KARDEX: cantidad que entró</td><td><code>lotes.cantidad_inicial</code></td></tr>
+<tr><td>KARDEX: cantidad actual</td><td><code>lotes.cantidad_actual</code>; el stock es la suma de los lotes</td></tr>
+<tr><td>OBSERVACION</td><td><code>observaciones</code></td></tr>
+</tbody></table></div>
+<div class="tc"><h4 style="background:var(--g-e1)">Control de recepción de insumos</h4><p>Cada lote de insumos que llega se registra.</p><table class="stack"><thead><tr><th>Dato de la planta</th><th>Va en</th></tr></thead><tbody>
+<tr><td>ID (código del lote)</td><td><code>lotes.codigo</code>, por ejemplo LS-I-0001-L003</td></tr>
+<tr><td>FECHA</td><td><code>entradas.fecha_hora</code></td></tr>
+<tr><td>RESPONSABLE DE RECEPCIONAR</td><td><code>entradas.recibido_por</code></td></tr>
+<tr><td>PRODUCTO / INSUMO</td><td><code>entradas.producto_id</code></td></tr>
+<tr><td>CANTIDAD y UNIDAD</td><td><code>entradas.cantidad</code> + unidad del producto</td></tr>
+<tr><td>DOC. ADJUNTO</td><td><code>tipo_documento</code>, <code>numero_documento</code>, <code>archivo</code></td></tr>
+<tr><td>OBSERVACION</td><td><code>observaciones</code></td></tr>
+<tr><td class="fk">Proveedor (agregado)</td><td><code>entradas.proveedor_id</code></td></tr>
+<tr><td class="fk">Fecha de vencimiento (agregado)</td><td><code>entradas.fecha_vencimiento</code></td></tr>
+</tbody></table></div>
+</div>
+</div></section>
+
+<section class="band" id="diagrama"><div class="in">
+<h2>Diagrama entidad-relación</h2>
+<p class="lead">Pasa el cursor (o toca) una tabla para resaltar sus relaciones. Los campos que terminan en <code>_id</code> o <code>_por</code> apuntan a otra tabla; los que apuntan a <code>users</code> no llevan línea para no llenar el dibujo.</p>
+<div class="legend">
+<span><i style="background:var(--g-cat)"></i>Catálogos</span>
+<span><i style="background:var(--g-e1)"></i>Etapa 1 y lotes</span>
+<span><i style="background:var(--g-e2)"></i>Etapa 2 · producción</span>
+<span><i style="background:var(--g-e3)"></i>Etapa 3, traspasos y reclamos</span>
+<span><i style="background:var(--g-seg)"></i>Equipos, usuarios y registros</span>
+</div>
+<div class="scroll">
+<figure style="margin:0">
+<svg id="er" viewBox="-20 0 1460 880" role="img" aria-label="Diagrama entidad-relación propuesto con 18 tablas: catálogos, entradas, lotes, movimientos, producciones, traspasos, reclamos, equipos, usuarios, auditorías y observaciones."></svg>
+<figcaption>PK = clave primaria. FK = clave foránea (apunta a otra tabla). Todas las tablas llevan además <code>created_at</code> y <code>updated_at</code>, que Laravel agrega solo. En el celular, desliza el diagrama hacia los lados.</figcaption>
+</figure>
+</div>
+</div></section>
+
+<section class="band" id="decisiones"><div class="in">
+<h2>Las decisiones detrás del diseño</h2>
+<p class="lead">Son las que más conviene discutir con la ingeniera, porque cambian varias tablas a la vez.</p>
+<div class="dec">
+<div><b>Un solo catálogo de productos</b>Materia prima, insumos, materiales y productos terminados van en <code>productos</code> con un campo <code>tipo</code>. En el menú siguen siendo 4 módulos separados, como pidió la ingeniera. Así una producción puede usar leche, azúcar y frascos sin mezclar tablas.</div>
+<div><b>El stock vive en los lotes</b>No hay un campo "stock" en productos. El stock de un producto es la suma de <code>cantidad_actual</code> de sus lotes. Así nunca se descuadra y siempre se sabe de qué lote salió cada unidad.</div>
+<div><b>Una tabla para todas las entregas</b><code>traspasos</code> registra las tres entregas del flujo: almacén → producción, producción → almacén de producto terminado y almacén → tienda. Todas guardan quién entregó y quién recibió, con sus lotes en <code>traspaso_detalles</code>.</div>
+<div><b>El kardex es automático</b><code>movimientos</code> guarda cada vez que un lote sube o baja, con el saldo que quedó. Nadie la llena a mano: la llena el servicio de inventario al registrar entradas, traspasos o producciones.</div>
+<div><b>Observaciones en una sola tabla</b><code>observaciones</code> se puede colgar de una entrada, un traspaso o una producción (relación polimórfica de Laravel). Así los hallazgos de las tres etapas se buscan juntos al revisar un reclamo.</div>
+<div><b>Equipos e instrumentos juntos</b>Una tabla <code>equipos</code> con <code>tipo</code> = equipo o instrumento, y <code>mantenimientos</code> guarda tanto mantenimientos como calibraciones con su próxima fecha, para las alertas.</div>
+</div>
+</div></section>
+
+<section class="band" id="detalle"><div class="in">
+<h2>Detalle de cada tabla</h2>
+<p class="lead">Los tipos son los de las migraciones de Laravel. Los <span class="fk">campos en azul</span> apuntan a otra tabla.</p>
+<div id="groups"></div>
+</div></section>
+
+<section class="band" id="revisar"><div class="in">
+<h2>Para revisar contigo y con la ingeniera</h2>
+<ol class="qs">
+<li><strong>Nombres:</strong> ¿te parecen bien los nombres de tablas y campos, o la planta usa otras palabras (por ejemplo, <em>recepciones</em> en lugar de <em>entradas</em>)?</li>
+<li><strong>Materiales:</strong> si resultan ser útiles de limpieza o de laboratorio que no se usan en producción, quizás no necesiten lotes. Eso cambia cómo se registran.</li>
+<li><strong>Proveedores:</strong> ¿qué datos guardan hoy de cada ganadero o proveedor?</li>
+<li><strong>Productos terminados:</strong> ¿cada producto tiene una vida útil fija (días hasta vencer)? Si sí, el sistema calcula el vencimiento del lote solo.</li>
+<li><strong>Tercer usuario:</strong> el campo <code>rol</code> de <code>users</code> ya prevé el rol <em>almacen</em>.</li>
+</ol>
+</div></section>
+
+<script>
+{
+const T=[
+{n:'unidades',g:'cat',x:20,y:20,p:'Unidades de medida.',f:[['id','id','PK'],['nombre','string','Litro, kilogramo, unidad'],['abreviatura','string','L, kg, u']]},
+{n:'categorias',g:'cat',x:20,y:140,p:'Para agrupar productos: lácteos, mermeladas, envases…',f:[['id','id','PK'],['nombre','string',''],['descripcion','text','opcional'],['activo','boolean','']]},
+{n:'productos',g:'cat',x:20,y:280,p:'Un solo catálogo; el menú lo separa en Materia prima, Insumos, Materiales y Productos.',f:[['id','id','PK'],['tipo','enum','materia_prima · insumo · material · terminado'],['codigo','string','único: LS-I-0001'],['nombre','string','DESCRIPCION'],['categoria_id','foreignId','categorias'],['unidad_id','foreignId','unidades'],['stock_minimo','decimal','para la alerta de stock bajo'],['vida_util_dias','integer','solo terminados; calcula el vencimiento'],['activo','boolean','']]},
+{n:'proveedores',g:'cat',x:20,y:540,p:'Ganaderos y proveedores de insumos y materiales.',f:[['id','id','PK'],['tipo','enum','ganadero · insumos · materiales'],['nombre','string',''],['ruc_dni','string','opcional'],['telefono','string','opcional'],['direccion','string','opcional'],['activo','boolean','']]},
+{n:'entradas',g:'e1',x:310,y:20,p:'Etapa 1: control de recepción. Cada lote que llega se registra y crea un lote.',f:[['id','id','PK'],['fecha_hora','datetime','FECHA'],['proveedor_id','foreignId','proveedores (agregado)'],['producto_id','foreignId','productos: PRODUCTO / INSUMO'],['cantidad','decimal','CANTIDAD; la unidad viene del producto'],['tipo_documento','enum','DOC. ADJUNTO: factura · boleta · ninguno'],['numero_documento','string','opcional: F001-00234'],['archivo','string','foto o PDF del documento; opcional'],['lote_proveedor','string','opcional'],['fecha_vencimiento','date','agregado; opcional si no vence'],['estado','enum','aceptado · rechazado (opcional)'],['motivo_rechazo','string','solo si se rechaza'],['recibido_por','foreignId','users: RESPONSABLE DE RECEPCIONAR'],['lote_id','foreignId','lotes: el ID del lote; vacío si se rechazó']]},
+{n:'lotes',g:'e1',x:310,y:360,p:'El hilo de la trazabilidad. Nace en una entrada (materia prima) o en una producción (producto terminado).',f:[['id','id','PK'],['codigo','string','único: LS-I-0001-L003 = lote 3 del insumo LS-I-0001'],['producto_id','foreignId','productos'],['origen','enum','entrada · produccion'],['cantidad_inicial','decimal','KARDEX: cantidad que entró'],['cantidad_actual','decimal','KARDEX: cantidad actual'],['fecha_vencimiento','date',''],['estado','enum','disponible · por_liberar · liberado · despachado · retirado · agotado'],['ubicacion','string','cámara fría, almacén seco…'],['liberado_por','foreignId','users; opcional'],['liberado_en','datetime','opcional']]},
+{n:'movimientos',g:'e1',x:310,y:640,p:'Kardex automático: cada subida o bajada de un lote.',f:[['id','id','PK'],['lote_id','foreignId','lotes'],['tipo','enum','entrada · salida · ajuste'],['cantidad','decimal',''],['saldo','decimal','cantidad del lote después del movimiento'],['origen_type','string','qué lo causó: entrada, traspaso, producción, ajuste'],['origen_id','unsignedBigInteger','el registro que lo causó'],['user_id','foreignId','users'],['fecha_hora','datetime','']]},
+{n:'producciones',g:'e2',x:600,y:20,p:'Etapa 2: cada tanda elaborada.',f:[['id','id','PK'],['codigo','string','único'],['producto_id','foreignId','productos (terminado)'],['fecha','date',''],['responsable_id','foreignId','users'],['cantidad_obtenida','decimal',''],['rendimiento','decimal','lo anota el técnico'],['merma','decimal',''],['motivo_merma','string','opcional'],['contramuestra','boolean',''],['contramuestra_unidades','integer','opcional'],['contramuestra_ubicacion','string','opcional'],['lote_id','foreignId','lotes; el lote que se creó']]},
+{n:'produccion_consumos',g:'e2',x:600,y:340,p:'Qué lotes de materia prima, insumo o material usó cada producción.',f:[['id','id','PK'],['produccion_id','foreignId','producciones'],['lote_id','foreignId','lotes'],['cantidad','decimal','']]},
+{n:'equipo_produccion',g:'e2',x:600,y:480,p:'Qué equipos se usaron en cada producción (tabla pivote).',f:[['produccion_id','foreignId','producciones'],['equipo_id','foreignId','equipos']]},
+{n:'traspasos',g:'e3',x:890,y:20,p:'Cada entrega entre etapas, con sus dos responsables.',f:[['id','id','PK'],['tipo','enum','a_produccion · a_almacen_pt · a_tienda'],['fecha_hora','datetime',''],['entregado_por','foreignId','users'],['recibido_por','foreignId','users; vacío si es a la tienda'],['destino','string','Tienda La Sallito, producción…']]},
+{n:'traspaso_detalles',g:'e3',x:890,y:200,p:'Los lotes y cantidades de cada traspaso.',f:[['id','id','PK'],['traspaso_id','foreignId','traspasos'],['lote_id','foreignId','lotes'],['cantidad','decimal','']]},
+{n:'reclamos',g:'e3',x:890,y:340,p:'Reclamos que llegan por la tienda y su dictamen.',f:[['id','id','PK'],['lote_id','foreignId','lotes'],['fecha','date',''],['descripcion','text','qué pasó'],['cantidad_afectada','decimal','opcional'],['contramuestra_ok','boolean','vacío si no se revisó'],['dictamen','enum','pendiente · falla_lote · mal_manejo'],['conclusion','text','opcional'],['estado','enum','abierto · cerrado'],['registrado_por','foreignId','users'],['cerrado_en','datetime','opcional']]},
+{n:'observaciones',g:'seg',x:890,y:620,p:'Hallazgos de cualquier etapa: se cuelga de una entrada, un traspaso o una producción.',f:[['id','id','PK'],['observable_type','string','entrada, traspaso o producción'],['observable_id','unsignedBigInteger',''],['tipo','enum','defecto · empaque · equipo · contaminacion · otro'],['gravedad','enum','leve · grave'],['detalle','text',''],['foto','string','ruta del archivo; opcional'],['user_id','foreignId','users']]},
+{n:'equipos',g:'seg',x:1180,y:20,p:'Máquinas industriales e instrumentos de medición.',f:[['id','id','PK'],['tipo','enum','equipo · instrumento'],['codigo','string','único'],['nombre','string',''],['marca','string','opcional'],['modelo','string','opcional'],['serie','string','opcional'],['ubicacion','string',''],['estado','enum','operativo · mantenimiento · baja'],['activo','boolean','']]},
+{n:'mantenimientos',g:'seg',x:1180,y:280,p:'Mantenimientos de equipos y calibraciones de instrumentos.',f:[['id','id','PK'],['equipo_id','foreignId','equipos'],['tipo','enum','mantenimiento · calibracion'],['fecha','date',''],['realizado_por','string','empresa o persona'],['detalle','text','opcional'],['proxima_fecha','date','para la alerta'],['user_id','foreignId','users']]},
+{n:'users',g:'seg',x:1180,y:520,p:'Ya existe en Laravel; se le agregan rol y activo.',f:[['id','id','PK'],['name','string',''],['email','string','único'],['password','string',''],['rol','enum','administrador · tecnico · almacen'],['activo','boolean','']]},
+{n:'auditorias',g:'seg',x:1180,y:700,p:'Quién creó, editó o anuló qué. Se llena sola.',f:[['id','id','PK'],['user_id','foreignId','users'],['accion','string','creado · editado · anulado'],['auditable_type','string','la tabla'],['auditable_id','unsignedBigInteger','el registro'],['cambios','json','valores antes y después']]},
+];
+const R=[['productos','categoria_id','categorias'],['productos','unidad_id','unidades'],['entradas','proveedor_id','proveedores'],['entradas','producto_id','productos'],['entradas','lote_id','lotes'],['lotes','producto_id','productos'],['movimientos','lote_id','lotes'],['producciones','producto_id','productos'],['producciones','lote_id','lotes'],['produccion_consumos','produccion_id','producciones'],['produccion_consumos','lote_id','lotes'],['equipo_produccion','produccion_id','producciones'],['equipo_produccion','equipo_id','equipos'],['traspaso_detalles','traspaso_id','traspasos'],['traspaso_detalles','lote_id','lotes'],['reclamos','lote_id','lotes'],['mantenimientos','equipo_id','equipos']];
+const GN={cat:'Catálogos',e1:'Etapa 1 · almacén de materia prima y lotes',e2:'Etapa 2 · producción',e3:'Etapa 3 · traspasos y reclamos',seg:'Equipos, usuarios y registros'};
+const BW=240,HH=30,RH=19;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const by={};T.forEach(t=>{t.h=HH+t.f.length*RH+8;by[t.n]=t});
+const rowY=(t,field)=>t.y+HH+t.f.findIndex(f=>f[0]===field)*RH+RH/2+2;
+let lines='';
+R.forEach(([s,f,d],i)=>{
+  const a=by[s],b=by[d],y1=rowY(a,f),y2=b.y+HH/2;
+  let path;
+  if(a.x===b.x){const x=a.x-1,ox=x-18-(i%4)*5;path=`M${x} ${y1} H${ox} V${y2} H${b.x-1}`}
+  else if(a.x>b.x){const x1=a.x,x2=b.x+BW,m=(x1+x2)/2;path=`M${x1} ${y1} C${m} ${y1} ${m} ${y2} ${x2} ${y2}`}
+  else{const x1=a.x+BW,x2=b.x,m=(x1+x2)/2;path=`M${x1} ${y1} C${m} ${y1} ${m} ${y2} ${x2} ${y2}`}
+  lines+=`<path class="rel" data-a="${s}" data-b="${d}" d="${path}" marker-end="url(#ah)"/>`;
+});
+const boxes=T.map(t=>{
+  const rows=t.f.map((f,i)=>{const y=t.y+HH+i*RH+RH-2,k=f[2]==='PK'?'PK':(f[1]==='foreignId'?'FK':'');
+    return `<text x="${t.x+10}" y="${y}" font-size="12.5" fill="var(--ink)" ${k==='FK'?'font-weight="600"':''}>${esc(f[0])}</text>`+(k?`<text x="${t.x+BW-10}" y="${y}" font-size="11" text-anchor="end" fill="${k==='PK'?'var(--org)':'var(--blue)'}" font-weight="700">${k}</text>`:'')}).join('');
+  return `<g class="box" data-n="${t.n}" tabindex="0" role="button" aria-label="Tabla ${t.n}"><rect x="${t.x}" y="${t.y}" width="${BW}" height="${t.h}" rx="10" fill="var(--card)" stroke="var(--line)" stroke-width="1.5"/><path d="M${t.x} ${t.y+10}a10 10 0 0 1 10 -10h${BW-20}a10 10 0 0 1 10 10v${HH-10}h-${BW}z" fill="var(--g-${t.g})"/><text x="${t.x+10}" y="${t.y+20}" font-size="14" font-weight="800" fill="var(--ink)" font-family="JetBrains Mono,monospace">${t.n}</text>${rows}</g>`}).join('');
+const svg=document.getElementById('er');
+svg.innerHTML=`<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--muted)"/></marker></defs>${lines}${boxes}`;
+const rels=[...svg.querySelectorAll('.rel')],bx=[...svg.querySelectorAll('.box')];
+const hi=n=>{const near=new Set([n]);rels.forEach(r=>{const on=n&&(r.dataset.a===n||r.dataset.b===n);r.classList.toggle('on',!!on);if(on){near.add(r.dataset.a);near.add(r.dataset.b)}});bx.forEach(b=>b.classList.toggle('dim',!!n&&!near.has(b.dataset.n)))};
+bx.forEach(b=>{b.addEventListener('mouseenter',()=>hi(b.dataset.n));b.addEventListener('focus',()=>hi(b.dataset.n));b.addEventListener('click',()=>hi(b.dataset.n))});
+svg.addEventListener('mouseleave',()=>hi(null));
+document.getElementById('groups').innerHTML=Object.keys(GN).map(g=>`<h3>${GN[g]}</h3><div class="tw">${T.filter(t=>t.g===g).map(t=>`<div class="tc"><h4 style="background:var(--g-${t.g})">${t.n}</h4><p>${esc(t.p)}</p><table class="stack"><thead><tr><th>Campo</th><th>Tipo</th><th>Nota</th></tr></thead><tbody>${t.f.map(f=>`<tr><td><code class="${f[1]==='foreignId'?'fk':''}">${esc(f[0])}</code></td><td><code>${esc(f[1])}</code></td><td>${esc(f[2]==='PK'?'clave primaria':f[2])}</td></tr>`).join('')}</tbody></table></div>`).join('')}</div>`).join('');
+}
+</script>
+</body>
+</html>

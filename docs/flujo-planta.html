@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flujo de la planta de lácteos</title>
+<meta name="claude:search" content="Diagrama del flujo de trabajo de una planta pequeña de lácteos y mermeladas en tres etapas: almacén de materia prima, producción y almacén de producto terminado, que despacha a una tienda. Muestra entradas, salidas, responsables, observaciones, estados del lote, el trabajo paso a paso y cómo se rastrea un queso defectuoso por número de lote. Incluye usuarios, alcance y preguntas pendientes.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f1720);--ink:light-dark(#13233a,#e8eef6);--muted:light-dark(#4a5b70,#a7b5c6);
+--blue:light-dark(#1d4f91,#86b6f2);--deep:light-dark(#1d4f91,#122a47);
+--panel:light-dark(#eef4fb,#16222f);--card:light-dark(#ffffff,#0f1720);--line:light-dark(#b9cbe2,#33465c);
+--chip:light-dark(#dde9f7,#1d3047);--obs:light-dark(#fde8ea,#3a1d22);--red:light-dark(#c8102e,#ff7a8a);
+--sug:light-dark(#fff2e3,#3a2a17);--org:light-dark(#b8560a,#ffb066);--grn:light-dark(#1f7a4d,#6fd3a0);--grnbg:light-dark(#e3f4ea,#16301f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+a{color:var(--blue)}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px)}
+.in{max-width:1240px;margin:0 auto}
+header{background:var(--deep);color:#fff}
+header h1{font-size:clamp(32px,5vw,50px);line-height:1.05;margin:0 0 14px;font-weight:800}
+header p{max-width:68ch;margin:0;font-size:17px;color:#e4edf8}
+header nav{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:18px}
+header nav a{color:#fff;font-weight:600}
+h2{font-size:clamp(24px,3vw,32px);line-height:1.1;margin:0 0 8px}
+.lead{color:var(--muted);max-width:70ch;margin:0 0 22px}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+figure{margin:0}
+svg{display:block;width:100%;height:auto;font-family:Figtree,system-ui,sans-serif}
+.wide{min-width:1080px}.mid{min-width:720px}
+figcaption{color:var(--muted);font-size:14px;margin-top:10px;max-width:80ch}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:20px}
+.col{background:var(--panel);border-radius:14px;padding:20px 22px}
+.col h3{margin:0 0 2px;font-size:19px}
+.col p{margin:4px 0 0;font-size:15px}
+.add{color:var(--org);font-weight:600}
+.who{color:var(--blue);font-weight:600}
+.obs{color:var(--red);font-weight:600}
+ol.work{list-style:none;margin:0;padding:0;counter-reset:w;display:grid;gap:12px}
+ol.work>li{counter-increment:w;display:grid;grid-template-columns:44px minmax(0,1fr);gap:4px 14px;background:var(--panel);border-radius:14px;padding:16px 18px}
+ol.work>li::before{content:counter(w);grid-row:span 3;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--blue);color:#fff;font-weight:800;font-size:18px}
+ol.work h3{margin:0;font-size:18px}
+ol.work .st{color:var(--blue);font-size:14px;font-weight:600}
+ol.work ul{margin:4px 0 0;padding-left:18px;font-size:15px}
+ol.work li li{margin:2px 0}
+ol.work .rc{background:var(--obs)}
+ol.work .rc::before{background:var(--red)}
+ol.steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:14px;counter-reset:s}
+ol.steps li{counter-increment:s;background:var(--obs);border-radius:14px;padding:16px 18px;font-size:15px}
+ol.steps li::before{content:counter(s);display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--red);color:#fff;font-weight:800;margin-bottom:8px}
+ol.steps b{display:block;font-size:16px;margin-bottom:2px}
+.verdict{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:14px;margin-top:14px}
+.verdict div{border:2px solid var(--red);border-radius:14px;padding:14px 18px;font-size:15px}
+.out{display:flex;flex-wrap:wrap;gap:10px;margin:0;padding:0;list-style:none}
+.out li{background:var(--panel);border-radius:999px;padding:8px 16px;font-size:15px}
+.sl{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:10px 24px}
+.sl li{border-bottom:1px solid var(--line);padding:10px 0;font-size:15px}
+.sl b{display:block;color:var(--org);font-size:16px}
+.qs{margin:0;padding-left:20px;max-width:75ch}
+.qs li{margin:6px 0}
+.note{font-size:13px;color:var(--muted);margin-top:12px}
+section+section{border-top:1px solid var(--line)}
+.search{display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:var(--deep);color:#fff;border-radius:14px;padding:14px 18px;margin-bottom:18px}
+.search span{font-weight:600}
+.search code{background:#fff;color:#13233a;border-radius:8px;padding:8px 14px;font:600 16px/1.2 Figtree,system-ui,sans-serif}
+.claim{background:var(--obs);border-radius:14px;padding:16px 20px;margin-bottom:18px}
+.claim b{color:var(--red)}
+.tl{list-style:none;margin:0 0 0 10px;padding:0;border-left:3px dashed var(--red)}
+.tl>li{position:relative;padding:0 0 20px 26px}
+.tl>li::before{content:"";position:absolute;left:-10px;top:18px;width:17px;height:17px;border-radius:50%;background:var(--red);border:3px solid var(--bg)}
+.card{background:var(--panel);border-radius:14px;padding:16px 20px}
+.card h3{margin:0;font-size:18px}
+.card .tag{display:block;color:var(--blue);font-size:14px;font-weight:600}
+.mv{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px;margin-top:10px}
+.mv>div{background:var(--card);border-radius:10px;padding:12px 14px}
+.mv h4{margin:0 0 6px;font-size:15px}
+dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:3px 12px;margin:0;font-size:15px}
+dt{color:var(--muted)}dd{margin:0}
+.lot{font-weight:800;color:var(--blue)}
+.hit{background:var(--obs);border-radius:8px;padding:6px 10px;margin-top:8px;font-size:15px}
+.hit b{color:var(--red)}
+.calm{color:var(--muted);font-size:15px;margin-top:8px}
+.fwd{background:var(--sug);border:2px dashed var(--org);border-radius:14px;padding:16px 20px;margin-top:4px}
+.fwd b{color:var(--org)}
+</style>
+</head>
+<body>
+
+<header class="band"><div class="in">
+<h1>Flujo de la planta de lácteos</h1>
+<p>La planta trabaja en tres etapas: almacén de materia prima, producción y almacén de producto terminado, que despacha a la tienda La Sallito. En cada etapa hay una entrada, una salida, un responsable y una observación. El <strong>lote</strong> une las tres etapas: con él se puede seguir el recorrido de cualquier producto hacia atrás cuando llega un reclamo.</p>
+<nav class="scroll"><a href="#flujo">Diagrama</a><a href="#paso-a-paso">Paso a paso</a><a href="#estados">Estados del lote</a><a href="#ejemplo-queso">Ejemplo del queso</a><a href="#sugerencias">Sugerencias incluidas</a><a href="#pendientes">Pendientes</a></nav>
+</div></header>
+
+<section class="band" id="flujo"><div class="in">
+<h2>El flujo completo, con las sugerencias incluidas</h2>
+<p class="lead">Lo azul es lo que pidió la ingeniera. Lo naranja son las sugerencias ya incorporadas al flujo, marcadas así para que ella pueda aprobarlas o quitarlas. La línea roja muestra cómo se rastrea un lote ante un reclamo.</p>
+<div class="scroll">
+<figure>
+<svg class="wide" viewBox="0 0 1400 640" role="img" aria-label="Flujo en tres etapas con sugerencias: el proveedor entrega al almacén de materia prima, que acepta o rechaza y crea un lote con código; este despacha lotes a producción; producción genera un lote de producto por liberar, con contramuestra y etiqueta; el almacén de producto terminado solo despacha lotes liberados a la tienda La Sallito. Los reclamos se registran y el lote se rastrea hacia atrás hasta el proveedor.">
+<defs>
+<marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--blue)"/></marker>
+<marker id="rr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--red)"/></marker>
+</defs>
+
+<!-- apoyo -->
+<g font-size="13">
+<rect x="150" y="10" width="330" height="48" rx="10" fill="var(--sug)" stroke="var(--org)" stroke-width="2"/>
+<text x="315" y="31" text-anchor="middle" font-weight="800" fill="var(--ink)">Inicio: alertas</text>
+<text x="315" y="49" text-anchor="middle" fill="var(--muted)">por vencer · stock bajo · por liberar · reclamos</text>
+<rect x="585" y="10" width="220" height="48" rx="10" fill="var(--card)" stroke="var(--blue)" stroke-width="2"/>
+<text x="695" y="31" text-anchor="middle" font-weight="800" fill="var(--ink)">Equipos e instrumentos</text>
+<text x="695" y="49" text-anchor="middle" fill="var(--muted)">mantenimiento y calibración</text>
+<line x1="695" y1="58" x2="695" y2="88" stroke="var(--blue)" stroke-width="2" marker-end="url(#ar)"/>
+<text x="701" y="80" font-size="12" fill="var(--blue)">se usan</text>
+<text x="815" y="31" font-size="12" fill="var(--org)">avisa si un</text>
+<text x="815" y="47" font-size="12" fill="var(--org)">mantenimiento vence</text>
+</g>
+
+<!-- proveedor, tienda, reclamos -->
+<g font-size="13" fill="var(--ink)">
+<rect x="10" y="176" width="110" height="100" rx="12" fill="var(--card)" stroke="var(--blue)" stroke-width="2"/>
+<text x="65" y="216" text-anchor="middle" font-weight="800">Proveedor</text>
+<text x="65" y="236" text-anchor="middle" fill="var(--muted)">ganaderos,</text>
+<text x="65" y="253" text-anchor="middle" fill="var(--muted)">insumos</text>
+<line x1="120" y1="226" x2="162" y2="226" stroke="var(--blue)" stroke-width="2.5" marker-end="url(#ar)"/>
+<rect x="1280" y="176" width="110" height="100" rx="12" fill="var(--card)" stroke="var(--blue)" stroke-width="2"/>
+<text x="1335" y="214" text-anchor="middle" font-weight="800">Tienda</text>
+<text x="1335" y="232" text-anchor="middle" font-weight="800">La Sallito</text>
+<text x="1335" y="252" text-anchor="middle" fill="var(--muted)">vende al público</text>
+<line x1="1226" y1="226" x2="1278" y2="226" stroke="var(--blue)" stroke-width="2.5" marker-end="url(#ar)"/>
+<text x="1253" y="216" text-anchor="middle" font-size="11" fill="var(--blue)">entrega</text>
+<rect x="1280" y="330" width="110" height="80" rx="12" fill="var(--sug)" stroke="var(--org)" stroke-width="2"/>
+<text x="1335" y="362" text-anchor="middle" font-weight="800">Reclamos</text>
+<text x="1335" y="381" text-anchor="middle" fill="var(--muted)">registro</text>
+<text x="1335" y="398" text-anchor="middle" fill="var(--muted)">y dictamen</text>
+</g>
+
+<!-- ETAPA 1 -->
+<g transform="translate(150,90)" font-size="12.5" fill="var(--ink)">
+<rect width="330" height="395" rx="16" fill="var(--panel)"/>
+<text x="14" y="26" font-size="13" fill="var(--blue)" font-weight="600">Etapa 1</text>
+<text x="14" y="48" font-size="17" font-weight="800">Almacén de materia prima</text>
+<rect x="14" y="62" width="144" height="146" rx="10" fill="var(--card)" stroke="var(--line)"/>
+<text x="26" y="86" font-size="14" font-weight="800">Entrada</text>
+<text x="26" y="108">Leche, insumos</text><text x="26" y="125">y materiales</text>
+<text x="26" y="147">Proveedor</text><text x="26" y="169">Cantidad y vence</text>
+<text x="26" y="191" font-weight="600" fill="var(--blue)">Se crea lote de MP</text>
+<rect x="172" y="62" width="144" height="146" rx="10" fill="var(--card)" stroke="var(--line)"/>
+<text x="184" y="86" font-size="14" font-weight="800">Salida</text>
+<text x="184" y="108">Despacho a</text><text x="184" y="125">producción</text>
+<text x="184" y="147">Por lote: sale</text><text x="184" y="164">primero el que</text><text x="184" y="181">vence antes</text>
+<line x1="158" y1="136" x2="170" y2="136" stroke="var(--blue)" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="14" y="216" width="144" height="44" rx="8" fill="var(--chip)"/>
+<text x="24" y="234" font-weight="600" fill="var(--blue)">Recibe y responde</text><text x="24" y="251">quien recepciona</text>
+<rect x="172" y="216" width="144" height="44" rx="8" fill="var(--chip)"/>
+<text x="182" y="234" font-weight="600" fill="var(--blue)">Entrega → recibe</text><text x="182" y="251">almacén → producción</text>
+<rect x="14" y="270" width="302" height="40" rx="8" fill="var(--obs)"/>
+<text x="26" y="295"><tspan font-weight="800" fill="var(--red)">Observación</tspan> con tipo y gravedad</text>
+<rect x="14" y="320" width="302" height="62" rx="8" fill="var(--sug)" stroke="var(--org)" stroke-width="2"/>
+<text x="26" y="342">Se acepta o se rechaza, con motivo</text>
+<text x="26" y="364">Etiqueta con código de barras del lote</text>
+</g>
+
+<!-- ETAPA 2 -->
+<g transform="translate(530,90)" font-size="12.5" fill="var(--ink)">
+<rect width="330" height="395" rx="16" fill="var(--panel)"/>
+<text x="14" y="26" font-size="13" fill="var(--blue)" font-weight="600">Etapa 2</text>
+<text x="14" y="48" font-size="17" font-weight="800">Producción / elaboración</text>
+<rect x="14" y="62" width="144" height="146" rx="10" fill="var(--card)" stroke="var(--line)"/>
+<text x="26" y="86" font-size="14" font-weight="800">Elaboración</text>
+<text x="26" y="108">Qué se produce</text><text x="26" y="130">Lotes de MP usados</text>
+<text x="26" y="152">Equipos usados</text><text x="26" y="174">Fecha</text>
+<rect x="172" y="62" width="144" height="146" rx="10" fill="var(--card)" stroke="var(--line)"/>
+<text x="184" y="86" font-size="14" font-weight="800">Resultado</text>
+<text x="184" y="108">Cantidad obtenida</text><text x="184" y="130">Rendimiento y merma</text>
+<text x="184" y="147" fill="var(--muted)">(los anota el técnico)</text>
+<text x="184" y="174" font-weight="600" fill="var(--blue)">Se crea lote de</text><text x="184" y="191" font-weight="600" fill="var(--blue)">producto + vence</text>
+<line x1="158" y1="136" x2="170" y2="136" stroke="var(--blue)" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="14" y="216" width="144" height="44" rx="8" fill="var(--chip)"/>
+<text x="24" y="234" font-weight="600" fill="var(--blue)">Responsable</text><text x="24" y="251">técnico</text>
+<rect x="172" y="216" width="144" height="44" rx="8" fill="var(--chip)"/>
+<text x="182" y="234" font-weight="600" fill="var(--blue)">Entrega → recibe</text><text x="182" y="251">producción → almacén</text>
+<rect x="14" y="270" width="302" height="40" rx="8" fill="var(--obs)"/>
+<text x="26" y="295"><tspan font-weight="800" fill="var(--red)">Observación</tspan> con tipo y gravedad</text>
+<rect x="14" y="320" width="302" height="62" rx="8" fill="var(--sug)" stroke="var(--org)" stroke-width="2"/>
+<text x="26" y="342">Contramuestra: sí/no, cuántas, dónde</text>
+<text x="26" y="364">Lote nace «por liberar» + etiqueta</text>
+</g>
+
+<!-- ETAPA 3 -->
+<g transform="translate(910,90)" font-size="12.5" fill="var(--ink)">
+<rect width="330" height="395" rx="16" fill="var(--panel)"/>
+<text x="14" y="26" font-size="13" fill="var(--blue)" font-weight="600">Etapa 3</text>
+<text x="14" y="48" font-size="17" font-weight="800">Almacén de producto terminado</text>
+<rect x="14" y="62" width="144" height="146" rx="10" fill="var(--card)" stroke="var(--line)"/>
+<text x="26" y="86" font-size="14" font-weight="800">Entrada</text>
+<text x="26" y="108">Recibe el lote</text><text x="26" y="130">Revisa cantidad</text><text x="26" y="147">y estado</text>
+<text x="26" y="169">Ubicación</text>
+<rect x="172" y="62" width="144" height="146" rx="10" fill="var(--card)" stroke="var(--line)"/>
+<text x="184" y="86" font-size="14" font-weight="800">Salida</text>
+<text x="184" y="108">Despacho a la</text><text x="184" y="125">tienda La Sallito</text>
+<text x="184" y="147">Lote, cantidad</text><text x="184" y="164">y fecha</text>
+<text x="184" y="186">Sale primero el</text><text x="184" y="203">que vence antes</text>
+<line x1="158" y1="136" x2="170" y2="136" stroke="var(--blue)" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="14" y="216" width="144" height="44" rx="8" fill="var(--chip)"/>
+<text x="24" y="234" font-weight="600" fill="var(--blue)">Recibe</text><text x="24" y="251">encargado de almacén</text>
+<rect x="172" y="216" width="144" height="44" rx="8" fill="var(--chip)"/>
+<text x="182" y="234" font-weight="600" fill="var(--blue)">Quién entrega</text><text x="182" y="251">siempre registrado</text>
+<rect x="14" y="270" width="302" height="40" rx="8" fill="var(--obs)"/>
+<text x="26" y="295"><tspan font-weight="800" fill="var(--red)">Observación</tspan> con tipo y gravedad</text>
+<rect x="14" y="320" width="302" height="62" rx="8" fill="var(--sug)" stroke="var(--org)" stroke-width="2"/>
+<text x="26" y="342">Solo salen lotes liberados</text>
+<text x="26" y="364">Entrada y salida escaneando el código</text>
+</g>
+
+<!-- flechas entre etapas -->
+<g font-size="11.5" fill="var(--blue)" text-anchor="middle">
+<line x1="466" y1="226" x2="542" y2="226" stroke="var(--blue)" stroke-width="2.5" marker-end="url(#ar)"/>
+<text x="505" y="200">lotes</text><text x="505" y="214">de MP</text>
+<line x1="846" y1="226" x2="922" y2="226" stroke="var(--blue)" stroke-width="2.5" marker-end="url(#ar)"/>
+<text x="885" y="200">lote</text><text x="885" y="214">nuevo</text>
+</g>
+
+<!-- trazabilidad -->
+<g font-size="12.5" fill="var(--ink)" text-anchor="middle">
+<line x1="1335" y1="278" x2="1335" y2="328" stroke="var(--red)" stroke-width="2.5" stroke-dasharray="8 5" marker-end="url(#rr)"/>
+<text x="1341" y="308" text-anchor="start" font-size="11.5" fill="var(--red)">reclamo</text>
+<text x="150" y="545" text-anchor="start" font-size="14" font-weight="800" fill="var(--red)">Cuando hay un reclamo, el sistema recorre el lote hacia atrás</text>
+<path d="M1335 410 V575 H65 V280" fill="none" stroke="var(--red)" stroke-width="2.5" stroke-dasharray="8 5" marker-end="url(#rr)"/>
+<circle cx="1335" cy="575" r="7" fill="var(--red)"/>
+<circle cx="1075" cy="575" r="7" fill="var(--red)"/>
+<circle cx="695" cy="575" r="7" fill="var(--red)"/>
+<circle cx="315" cy="575" r="7" fill="var(--red)"/>
+<text x="1335" y="603" font-weight="800">Dictamen</text><text x="1335" y="621" fill="var(--muted)">lote retirado o no</text>
+<text x="1075" y="603" font-weight="800">Lote de producto</text><text x="1075" y="621" fill="var(--muted)">quién lo recibió y entregó</text>
+<text x="695" y="603" font-weight="800">Producción</text><text x="695" y="621" fill="var(--muted)">lotes de MP, equipos, contramuestra</text>
+<text x="315" y="603" font-weight="800">Almacén de MP</text><text x="315" y="621" fill="var(--muted)">quién recibió, observaciones</text>
+<text x="65" y="603" font-weight="800">Proveedor</text><text x="65" y="621" fill="var(--muted)">origen</text>
+</g>
+</svg>
+<figcaption>Cada flecha azul es un traspaso registrado con quién entrega, quién recibe, fecha y lote. Como cada traspaso queda guardado, la línea roja puede recorrer el camino al revés. En el celular, desliza el diagrama hacia los lados.</figcaption>
+</figure>
+</div>
+</div></section>
+
+<section class="band" id="paso-a-paso"><div class="in">
+<h2>El trabajo del día, paso a paso</h2>
+<p class="lead">Qué hace cada persona y qué hace el sistema solo. En todos los pasos se guardan automáticamente el usuario, la fecha y la hora, y siempre se puede escribir una <span class="obs">observación</span> con tipo y gravedad. Lo <span class="add">naranja</span> viene de las sugerencias.</p>
+<ol class="work">
+<li><span class="st">Etapa 1 · quien recepciona</span><h3>Recibir materia prima, insumos y materiales</h3>
+<ul><li>Registra el proveedor, el producto, la cantidad y la fecha de vencimiento.</li><li class="add">Marca si se acepta o se rechaza; si se rechaza, anota el motivo y no entra al stock.</li><li>El sistema crea el lote de MP<span class="add"> e imprime su etiqueta con código de barras</span>.</li></ul></li>
+<li><span class="st">Etapa 1 → 2 · almacén entrega, técnico recibe</span><h3>Despachar a producción</h3>
+<ul><li>Elige el producto y la cantidad. El sistema propone el lote que vence antes.</li><li class="add">Se puede escanear el código en lugar de buscar el lote.</li><li>Quedan registrados quién entregó y quién recibió. El stock baja solo.</li></ul></li>
+<li><span class="st">Etapa 2 · técnico</span><h3>Registrar la elaboración</h3>
+<ul><li>Qué producto se elaboró, qué lotes de MP se usaron (de los que recibió) y qué equipos.</li><li class="add">Si un equipo tiene el mantenimiento vencido, el sistema avisa (no bloquea).</li></ul></li>
+<li><span class="st">Etapa 2 · técnico</span><h3>Registrar el resultado</h3>
+<ul><li>Cantidad obtenida, rendimiento y merma, según sus conclusiones.</li><li class="add">Contramuestra: si se guardó, cuántas unidades y dónde.</li><li>El sistema crea el lote de producto con su vencimiento<span class="add">, en estado «por liberar», e imprime la etiqueta</span>.</li></ul></li>
+<li class="add-step"><span class="st add">Etapa 2 · ingeniera o técnico</span><h3>Liberar el lote</h3>
+<ul><li class="add">Revisa el lote y lo libera. Si algo no está bien, lo retira con un motivo.</li><li class="add">Es un solo clic. Sirve para que nada salga a la tienda sin que un responsable lo haya visto.</li></ul></li>
+<li><span class="st">Etapa 2 → 3 · producción entrega, almacén recibe</span><h3>Ingresar al almacén de producto terminado</h3>
+<ul><li>Recibe el lote, revisa la cantidad y anota la ubicación (cámara fría o almacén seco).</li><li>Quedan registrados quién entregó y quién recibió.</li></ul></li>
+<li><span class="st">Etapa 3 · quien entrega</span><h3>Despachar a la tienda La Sallito</h3>
+<ul><li>Lote, cantidad y fecha. Siempre queda registrado quién entrega.</li><li>El sistema propone el lote que vence antes<span class="add"> y solo deja elegir lotes liberados</span>.</li></ul></li>
+<li class="rc"><span class="st">Si la tienda reclama · ingeniera</span><h3>Registrar el reclamo y dar el dictamen</h3>
+<ul><li class="add">Escribe o escanea el número de lote y el sistema muestra todo su historial (<a href="#ejemplo-queso">ver el ejemplo del queso</a>).</li><li class="add">Registra la conclusión. Si el lote falló, pasa a «retirado» y ya no se puede despachar.</li></ul></li>
+</ol>
+</div></section>
+
+<section class="band" id="estados"><div class="in">
+<h2>Los estados de un lote de producto</h2>
+<p class="lead">Así el sistema sabe qué lotes se pueden despachar y cuáles no.</p>
+<div class="scroll">
+<figure>
+<svg class="mid" viewBox="0 0 900 250" role="img" aria-label="Un lote nace por liberar; la ingeniera o el técnico lo libera; luego se despacha a la tienda. Desde por liberar, liberado o despachado puede pasar a retirado si no pasa la revisión o por el dictamen de un reclamo.">
+<defs>
+<marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--blue)"/></marker>
+<marker id="ab2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--red)"/></marker>
+</defs>
+<g font-size="15" text-anchor="middle">
+<rect x="20" y="40" width="190" height="64" rx="32" fill="var(--sug)" stroke="var(--org)" stroke-width="2"/>
+<text x="115" y="68" font-weight="800" fill="var(--ink)">Por liberar</text><text x="115" y="88" font-size="13" fill="var(--muted)">recién producido</text>
+<rect x="355" y="40" width="190" height="64" rx="32" fill="var(--grnbg)" stroke="var(--grn)" stroke-width="2"/>
+<text x="450" y="68" font-weight="800" fill="var(--ink)">Liberado</text><text x="450" y="88" font-size="13" fill="var(--muted)">se puede despachar</text>
+<rect x="690" y="40" width="190" height="64" rx="32" fill="var(--chip)" stroke="var(--blue)" stroke-width="2"/>
+<text x="785" y="68" font-weight="800" fill="var(--ink)">Despachado</text><text x="785" y="88" font-size="13" fill="var(--muted)">entregado a la tienda</text>
+<rect x="355" y="170" width="190" height="64" rx="32" fill="var(--obs)" stroke="var(--red)" stroke-width="2"/>
+<text x="450" y="198" font-weight="800" fill="var(--ink)">Retirado</text><text x="450" y="218" font-size="13" fill="var(--muted)">no se despacha más</text>
+<line x1="210" y1="72" x2="353" y2="72" stroke="var(--blue)" stroke-width="2.5" marker-end="url(#ab)"/>
+<text x="282" y="62" font-size="13" fill="var(--blue)">lo libera</text>
+<line x1="545" y1="72" x2="688" y2="72" stroke="var(--blue)" stroke-width="2.5" marker-end="url(#ab)"/>
+<text x="617" y="62" font-size="13" fill="var(--blue)">sale a la tienda</text>
+<path d="M115 104 V202 H353" fill="none" stroke="var(--red)" stroke-width="2" stroke-dasharray="7 5" marker-end="url(#ab2)"/>
+<text x="125" y="160" text-anchor="start" font-size="13" fill="var(--red)">no pasa la revisión</text>
+<line x1="450" y1="104" x2="450" y2="168" stroke="var(--red)" stroke-width="2" stroke-dasharray="7 5" marker-end="url(#ab2)"/>
+<path d="M785 104 V202 H547" fill="none" stroke="var(--red)" stroke-width="2" stroke-dasharray="7 5" marker-end="url(#ab2)"/>
+<text x="775" y="160" text-anchor="end" font-size="13" fill="var(--red)">dictamen de un reclamo</text>
+</g>
+</svg>
+<figcaption>Los lotes de materia prima solo necesitan dos estados: disponible o rechazado al recibir.</figcaption>
+</figure>
+</div>
+</div></section>
+
+<section class="band"><div class="in">
+<h2>Quién usa el sistema</h2>
+<p class="lead">Son pocos usuarios, así que bastan tres roles.</p>
+<div class="grid">
+<div class="col"><h3>Ingeniera</h3><p>Administradora: ve todo, gestiona usuarios, libera lotes, revisa reportes y da el dictamen de los reclamos.</p></div>
+<div class="col"><h3>Técnico a cargo</h3><p>Registra la producción, el rendimiento y la merma, y puede liberar lotes. También puede recibir y entregar en los almacenes.</p></div>
+<div class="col"><h3>Tercera persona</h3><p>Por confirmar. Si existe, puede tener un rol de almacén: registra entradas y salidas, sin acceso a usuarios ni a liberar lotes.</p></div>
+</div>
+</div></section>
+
+<section class="band"><div class="in">
+<h2>Fuera del sistema por ahora</h2>
+<p class="lead">Lo dejamos fuera a pedido de la ingeniera. Se puede agregar después sin rehacer lo demás.</p>
+<ul class="out">
+<li>Análisis de calidad de la leche</li>
+<li>Recetas y procedimientos de elaboración</li>
+<li>Ventas: las hace la tienda La Sallito</li>
+</ul>
+</div></section>
+
+<section class="band" id="ejemplo-queso"><div class="in">
+<h2>Ejemplo: un queso con hongos</h2>
+<p class="lead">Así se vería en el sistema. La ingeniera escribe o escanea el número de lote que figura en la etiqueta y el sistema arma solo el historial completo, de la tienda hacia atrás hasta el proveedor.</p>
+
+<div class="search"><span>Buscar lote</span><code>PT-QF-261210-01</code><span>Queso fresco 500 g</span></div>
+
+<div class="claim"><b>Reclamo</b> · 14/12/2026 · llega por la tienda La Sallito<br>3 quesos del lote <span class="lot">PT-QF-261210-01</span> presentan hongos en la superficie. Vencen el 24/12/2026. Lo registra: Ingeniera.</div>
+
+<ol class="tl">
+<li><div class="card">
+<span class="tag">Etapa 3 · Almacén de producto terminado</span>
+<h3>¿Cómo se guardó y cómo salió?</h3>
+<div class="mv">
+<div><h4>Entrada al almacén</h4><dl><dt>Fecha</dt><dd>10/12/2026 · 16:40</dd><dt>Cantidad</dt><dd>40 unidades</dd><dt>Entregó</dt><dd>Técnico (producción)</dd><dt>Recibió</dt><dd>Encargado de almacén</dd><dt>Ubicación</dt><dd>Cámara fría 1</dd></dl><p class="calm">Observación: sin novedad.</p></div>
+<div><h4>Salida a la tienda</h4><dl><dt>Fecha</dt><dd>11/12/2026 · 08:15</dd><dt>Cantidad</dt><dd>40 unidades</dd><dt>Entregó</dt><dd>Encargado de almacén</dd><dt>Destino</dt><dd>Tienda La Sallito</dd></dl><p class="hit"><b>Observación · empaque · leve:</b> 2 empaques con el sellado flojo.</p></div>
+</div>
+</div></li>
+
+<li><div class="card">
+<span class="tag">Etapa 2 · Producción</span>
+<h3>¿Cómo se elaboró?</h3>
+<div class="mv">
+<div><h4>Elaboración y resultado</h4><dl><dt>Fecha</dt><dd>10/12/2026</dd><dt>Responsable</dt><dd>Técnico</dd><dt>Equipos</dt><dd>Marmita, prensa, selladora</dd><dt>Obtenido</dt><dd>40 unidades de 500 g</dd><dt>Rendimiento</dt><dd>anotado por el técnico</dd><dt>Merma</dt><dd>1,2 kg (recortes)</dd><dt>Liberado por</dt><dd>Ingeniera · 10/12 · 16:20</dd></dl><p class="hit"><b>Observación · equipo · leve:</b> la selladora falló a media tanda; se ajustó y se continuó.</p></div>
+<div><h4>Materia prima usada</h4><dl><dt>Leche</dt><dd><span class="lot">MP-LE-261210-03</span> · 100 L</dd><dt>Cuajo</dt><dd><span class="lot">MP-CU-261120-01</span></dd><dt>Sal</dt><dd><span class="lot">MP-SA-261105-02</span></dd><dt>Bolsas</dt><dd><span class="lot">MAT-BO-261201-01</span></dd></dl><p class="calm">Contramuestra: 2 unidades en cámara fría 2.</p></div>
+</div>
+</div></li>
+
+<li><div class="card">
+<span class="tag">Etapa 1 · Almacén de materia prima</span>
+<h3>¿De dónde vino lo que se usó?</h3>
+<div class="mv">
+<div><h4>Entrada de la leche</h4><dl><dt>Lote</dt><dd><span class="lot">MP-LE-261210-03</span></dd><dt>Fecha</dt><dd>10/12/2026 · 06:30</dd><dt>Proveedor</dt><dd>Ganadero de la zona</dd><dt>Cantidad</dt><dd>120 L · aceptada</dd><dt>Recibió</dt><dd>Técnico</dd></dl><p class="calm">Observación: sin novedad.</p></div>
+<div><h4>Salida a producción</h4><dl><dt>Fecha</dt><dd>10/12/2026 · 07:10</dd><dt>Cantidad</dt><dd>100 L (quedan 20 L)</dd><dt>Entregó</dt><dd>Encargado de almacén</dd><dt>Recibió</dt><dd>Técnico</dd></dl><p class="calm">Las bolsas, el cuajo y la sal se rastrean igual, cada una por su lote.</p></div>
+</div>
+</div></li>
+</ol>
+
+<div class="fwd"><b>El sistema también busca hacia adelante:</b> los otros lotes que se hicieron con la misma leche <span class="lot">MP-LE-261210-03</span>. En este ejemplo, los 20 L restantes se usaron en yogurt <span class="lot">PT-YO-261211-01</span>, que no tiene reclamos. Si la leche fuera el problema, también habría que revisar ese lote.</div>
+
+<div class="verdict">
+<div><strong>Lo que encuentra la ingeniera:</strong> la observación de la selladora en producción coincide con los empaques de sellado flojo en la salida. La contramuestra (bien sellada) no tiene hongos y el yogurt hecho con la misma leche está bien. <strong>Conclusión probable:</strong> falla de sellado en parte de la tanda, no de la leche.</div>
+<div><strong>Acción que se registra:</strong> el lote <span class="lot">PT-QF-261210-01</span> pasa a <em>retirado</em>, se pide a la tienda separar las unidades que queden y se programa un mantenimiento de la selladora en Equipos. El reclamo se cierra con el dictamen.</div>
+</div>
+<p class="note">Datos de ejemplo. El formato del número de lote (tipo, producto, fecha y correlativo) es una propuesta para revisar con la ingeniera.</p>
+<p class="lead" style="margin-top:18px">Esto funciona porque cada entrada, salida y producción guarda el lote, quién entregó, quién recibió, la fecha y la observación, y la producción guarda qué lotes de materia prima consumió. Ningún dato se escribe dos veces: el historial se arma uniendo esos registros.</p>
+</div></section>
+
+<section class="band" id="sugerencias"><div class="in">
+<h2>Sugerencias incluidas y dónde quedaron</h2>
+<p class="lead">Ya forman parte del flujo de arriba, en naranja. Si la ingeniera descarta alguna, se quita sin afectar lo demás.</p>
+<ul class="sl">
+<li><b>Módulo de reclamos</b>Recibe el reclamo de la tienda, muestra el historial del lote y guarda el dictamen.</li>
+<li><b>Dos responsables por traspaso</b>En cada paso entre etapas quedan quién entrega y quién recibe.</li>
+<li><b>Observaciones con tipo y gravedad</b>En las tres etapas, además del texto libre: tipo (defecto, empaque, equipo, contaminación) y gravedad (leve, grave).</li>
+<li><b>Aceptar o rechazar al recibir</b>En la etapa 1. Lo rechazado no entra al stock y queda el motivo.</li>
+<li><b>Contramuestra</b>En el resultado de producción: si se guardó, cuántas unidades y dónde.</li>
+<li><b>Estados del lote</b>Por liberar, liberado, despachado o retirado. Solo salen a la tienda los liberados.</li>
+<li><b>Código de barras en la etiqueta</b>Se imprime al crear cada lote. Con el lector se registran entradas y salidas, y se buscan reclamos.</li>
+<li><b>Alertas en el inicio</b>Lotes por vencer, stock bajo, lotes por liberar, mantenimientos o calibraciones vencidas y reclamos abiertos.</li>
+</ul>
+</div></section>
+
+<section class="band" id="pendientes"><div class="in">
+<h2>Preguntas pendientes para la ingeniera</h2>
+<ol class="qs">
+<li><strong>Materiales:</strong> ¿son envases y etiquetas, son útiles de limpieza, son utensilios de laboratorio, o todo eso?</li>
+<li>¿Guardan unas unidades de cada lote (contramuestra) hasta que vence?</li>
+<li>¿Está de acuerdo con el paso de «liberar el lote» antes de despacharlo, y quién lo haría?</li>
+<li>¿Habrá una tercera persona que use el sistema? ¿Qué haría?</li>
+</ol>
+</div></section>
+
+</body>
+</html>
